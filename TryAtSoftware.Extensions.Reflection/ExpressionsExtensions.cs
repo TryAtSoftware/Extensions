@@ -148,6 +148,6 @@ public static class ExpressionsExtensions
     {
         var reflectedType = memberInfo.ReflectedType;
         if (reflectedType is null) throw new InvalidOperationException($"The `ReflectedType` property for the member {memberInfo.Name} was null.");
-        if (!reflectedType.IsAssignableFrom(operativeType)) throw new InvalidOperationException($"The provided member was obtained from a different type. Member name: {memberInfo.Name}, T: {TypeNames.Get(operativeType)}, Reflected type: {TypeNames.Get(reflectedType)}");
+        if (!operativeType.IsAssignableFrom(reflectedType)) throw new InvalidOperationException($"The provided member was obtained from a different type. Member name: {memberInfo.Name}, T: {TypeNames.Get(operativeType)}, Reflected type: {TypeNames.Get(reflectedType)}");
     }
 }

@@ -13,6 +13,13 @@ using Xunit;
 
 public class ExpressionsExtensionsTests
 {
+    private interface IModelWithConstructors
+    {
+        string Text { get; }
+        int Number { get; }
+        char Symbol { get; }
+        int UsedConstructor { get; }
+    }
     [Fact]
     public void ExceptionShouldBeThrownIfNullExpressionIsPassedToTheGetMemberInfoMethod() => Assert.Throws<ArgumentNullException>(() => ((Expression<Func<Person, string>>)null!).GetMemberInfo());
 
@@ -219,6 +226,24 @@ public class ExpressionsExtensionsTests
         var personConstructor = typeof(Person).GetConstructor(Array.Empty<Type>());
         Assert.NotNull(personConstructor);
         Assert.Throws<InvalidOperationException>(() => personConstructor.ConstructObjectInitializer<ModelWithConstructors>());
+    }
+
+    [Fact]
+    public void ObjectInitializerShouldBeConstructedWhenTheGenericTypeParameterIsABaseType()
+    {
+        var constructor = typeof(ModelWithConstructors).GetConstructor(Array.Empty<Type>());
+        Assert.NotNull(constructor);
+
+        var newInstanceInitializerExpression = constructor.ConstructObjectInitializer<IModelWithConstructors>();
+        var newInstanceInitializer = newInstanceInitializerExpression.Compile();
+
+        var instance = newInstanceInitializer(Array.Empty<object?>());
+        Assert.NotNull(instance);
+
+        Assert.Equal(ModelWithConstructors.DefaultText, instance.Text);
+        Assert.Equal(ModelWithConstructors.DefaultNumber, instance.Number);
+        Assert.Equal(ModelWithConstructors.DefaultSymbol, instance.Symbol);
+        Assert.Equal(4, instance.UsedConstructor);
     }
 
     [Fact]
